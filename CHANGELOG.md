@@ -1,6 +1,9 @@
 Unreleased
 ==========
 
+v2.8.0
+======
+
 ## New Features
 
 ### MCP Extra and Console Command
