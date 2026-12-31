@@ -245,6 +245,13 @@
     <span class="k">return</span> <span class="n">limit</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_validate_rev</span><span class="p">(</span><span class="n">rev</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Reject a revision that git would parse as a command-line option."""</span>
+    <span class="k">if</span> <span class="nb">str</span><span class="p">(</span><span class="n">rev</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"-"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"revision must not start with '-'; got </span><span class="si">{</span><span class="n">rev</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">rev</span>
+
+
 <span class="k">def</span><span class="w"> </span><span class="nf">_validates_limit</span><span class="p">(</span><span class="n">func</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Reject an invalid ``limit`` before the cache layer reads or stores anything."""</span>
     <span class="n">signature</span> <span class="o">=</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">func</span><span class="p">)</span>
@@ -2895,7 +2902,7 @@
 <span class="sd">            datetime: Last edit date for the file</span>
 <span class="sd">        """</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"log"</span><span class="p">,</span> <span class="s2">"-1"</span><span class="p">,</span> <span class="s2">"--format=</span><span class="si">%a</span><span class="s2">I"</span><span class="p">,</span> <span class="n">rev</span><span class="p">,</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">file_path</span><span class="p">]</span>
+            <span class="n">cmd</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"git"</span><span class="p">,</span> <span class="s2">"log"</span><span class="p">,</span> <span class="s2">"-1"</span><span class="p">,</span> <span class="s2">"--format=</span><span class="si">%a</span><span class="s2">I"</span><span class="p">,</span> <span class="n">_validate_rev</span><span class="p">(</span><span class="n">rev</span><span class="p">),</span> <span class="s2">"--"</span><span class="p">,</span> <span class="n">file_path</span><span class="p">]</span>
             <span class="n">date_str</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">git</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="n">cmd</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">date_str</span><span class="p">:</span>
                 <span class="c1"># Parse ISO 8601 format which includes timezone</span>
@@ -3142,7 +3149,7 @@
 <span class="sd">            If both ignore_globs and include_globs are provided, files must match an include pattern</span>
 <span class="sd">            and not match any ignore patterns to be included.</span>
 <span class="sd">        """</span>
-        <span class="n">diff</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">git</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">rev1</span><span class="p">,</span> <span class="n">rev2</span><span class="p">,</span> <span class="s2">"--numstat"</span><span class="p">,</span> <span class="s2">"--no-renames"</span><span class="p">)</span>
+        <span class="n">diff</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">git</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">_validate_rev</span><span class="p">(</span><span class="n">rev1</span><span class="p">),</span> <span class="n">_validate_rev</span><span class="p">(</span><span class="n">rev2</span><span class="p">),</span> <span class="s2">"--numstat"</span><span class="p">,</span> <span class="s2">"--no-renames"</span><span class="p">)</span>
         <span class="n">insertions</span> <span class="o">=</span> <span class="n">deletions</span> <span class="o">=</span> <span class="n">files_changed</span> <span class="o">=</span> <span class="mi">0</span>
         <span class="n">files</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">diff</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
@@ -3225,7 +3232,7 @@
 <span class="sd">            If both ignore_globs and include_globs are provided, files must match an include pattern</span>
 <span class="sd">            and not match any ignore patterns to be included.</span>
 <span class="sd">        """</span>
-        <span class="n">diff</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">git</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">rev1</span><span class="p">,</span> <span class="n">rev2</span><span class="p">,</span> <span class="s2">"--name-only"</span><span class="p">,</span> <span class="s2">"--no-renames"</span><span class="p">)</span>
+        <span class="n">diff</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">repo</span><span class="o">.</span><span class="n">git</span><span class="o">.</span><span class="n">diff</span><span class="p">(</span><span class="n">_validate_rev</span><span class="p">(</span><span class="n">rev1</span><span class="p">),</span> <span class="n">_validate_rev</span><span class="p">(</span><span class="n">rev2</span><span class="p">),</span> <span class="s2">"--name-only"</span><span class="p">,</span> <span class="s2">"--no-renames"</span><span class="p">)</span>
         <span class="n">files</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">fname</span> <span class="ow">in</span> <span class="n">diff</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">fname</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
