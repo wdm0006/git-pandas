@@ -69,6 +69,13 @@ def _validate_limit(limit):
     return limit
 
 
+def _validate_rev(rev):
+    """Reject a revision that git would parse as a command-line option."""
+    if str(rev).startswith("-"):
+        raise ValueError(f"revision must not start with '-'; got {rev!r}")
+    return rev
+
+
 def _validates_limit(func):
     """Reject an invalid ``limit`` before the cache layer reads or stores anything."""
     signature = inspect.signature(func)
@@ -2625,7 +2632,7 @@ class Repository:
             datetime: Last edit date for the file
         """
         try:
-            cmd = ["git", "log", "-1", "--format=%aI", rev, "--", file_path]
+            cmd = ["git", "log", "-1", "--format=%aI", _validate_rev(rev), "--", file_path]
             date_str = self.repo.git.execute(cmd)
             if date_str:
                 # Parse ISO 8601 format which includes timezone
@@ -2857,7 +2864,7 @@ class Repository:
             If both ignore_globs and include_globs are provided, files must match an include pattern
             and not match any ignore patterns to be included.
         """
-        diff = self.repo.git.diff(rev1, rev2, "--numstat", "--no-renames")
+        diff = self.repo.git.diff(_validate_rev(rev1), _validate_rev(rev2), "--numstat", "--no-renames")
         insertions = deletions = files_changed = 0
         files = set()
         for line in diff.splitlines():
@@ -2934,7 +2941,7 @@ class Repository:
             If both ignore_globs and include_globs are provided, files must match an include pattern
             and not match any ignore patterns to be included.
         """
-        diff = self.repo.git.diff(rev1, rev2, "--name-only", "--no-renames")
+        diff = self.repo.git.diff(_validate_rev(rev1), _validate_rev(rev2), "--name-only", "--no-renames")
         files = set()
         for fname in diff.splitlines():
             if not fname.strip():
