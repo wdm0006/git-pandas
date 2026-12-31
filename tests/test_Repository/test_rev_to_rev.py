@@ -136,3 +136,16 @@ def test_release_tag_summary_matches_direct_glob_results(rev_to_rev_repo, globs)
     assert summary["committers"] == contributors["committers"]
     assert summary["authors"] == contributors["authors"]
     assert summary["files"] == files
+
+
+@pytest.mark.parametrize("method", ["diff_stats_between_revs", "files_changed_between_revs"])
+@pytest.mark.parametrize("position", [0, 1])
+def test_revs_cannot_be_git_options(rev_to_rev_repo, tmp_path, method, position):
+    target = tmp_path / "written-by-git"
+    revs = ["v1.0.0", "v2.0.0"]
+    revs[position] = f"--output={target}"
+
+    with pytest.raises(ValueError, match="must not start with '-'"):
+        getattr(rev_to_rev_repo, method)(*revs)
+
+    assert not target.exists()
