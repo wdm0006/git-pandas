@@ -7,6 +7,12 @@ Git-Pandas is a powerful Python library that transforms Git repository data into
 
 ![Cumulative Blame](https://raw.githubusercontent.com/wdm0006/git-pandas/master/examples/img/githubblame.png)
 
+## What's New in v2.8.0
+
+- **🔎 Knowledge Risk**: `Repository.knowledge_risk()` and `ProjectDirectory.knowledge_risk()` list files
+  whose dominant owner has gone inactive, with explicit `as_of` evaluation dates and per-file evidence.
+- **🤖 MCP Extra**: `pip install "git-pandas[mcp]"` installs the MCP server and a `git-pandas-mcp` command.
+
 ## What's New in v2.7.0
 
 - **🕰️ Author-Date Timing**: `commit_history()` and `hours_estimate()` (on `Repository` and
